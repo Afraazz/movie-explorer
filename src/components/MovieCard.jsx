@@ -1,12 +1,37 @@
 
+import { useContext } from 'react'
 import { Link } from 'react-router-dom'
+import { FavoritesContext } from '../context/FavoritesContext'
 
 function MovieCard({ movie }) {
   const imageBaseUrl = 'https://image.tmdb.org/t/p/w500'
 
+  const { favorites, addFavorite, removeFavorite } =
+    useContext(FavoritesContext)
+
+  const isFavorite = favorites.some(
+    (item) => item.id === movie.id
+  )
+
+  function handleFavorite() {
+    if (isFavorite) {
+      removeFavorite(movie.id)
+    } else {
+      addFavorite(movie)
+    }
+  }
+
   return (
-    <Link to={`/movie/${movie.id}`}>
-      <div className="group overflow-hidden rounded-xl bg-zinc-900 transition duration-300 hover:scale-105">
+    <div className="relative overflow-hidden rounded-xl bg-zinc-900 transition duration-300 hover:scale-105">
+      <button
+        onClick={handleFavorite}
+        className="absolute right-3 top-3 z-10 rounded-full bg-black/70 px-3 py-2 text-lg text-white hover:bg-black"
+        aria-label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+      >
+        {isFavorite ? '❤️' : '🤍'}
+      </button>
+
+      <Link to={`/movie/${movie.id}`}>
         {movie.poster_path ? (
           <img
             src={`${imageBaseUrl}${movie.poster_path}`}
@@ -29,8 +54,8 @@ function MovieCard({ movie }) {
             ⭐ {movie.vote_average?.toFixed(1)} / 10
           </p>
         </div>
-      </div>
-    </Link>
+      </Link>
+    </div>
   )
 }
 
